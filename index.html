@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Bicycle Registry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        #image-preview-container.hidden {
+            display: none;
+        }
+        #image-upload-box {
+            transition: background-color 0.2s ease;
+        }
+        #image-upload-box.dragover {
+            background-color: #e0e7ff; /* A light indigo for drag-over effect */
+        }
+        /* Spinner animation */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid rgba(0,0,0,.1);
+            border-radius: 50%;
+            border-top-color: #4f46e5;
+            animation: spin 0.6s linear infinite;
+        }
+        /* Fade in animation for new items */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .new-item {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-6 max-w-5xl">
+        <!-- Header -->
+        <header class="text-center mb-6">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 flex items-center justify-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="text-indigo-600" viewBox="0 0 16 16">
+                  <path d="M7.534 1.252a1 1 0 0 1 1.932 0l.23 1.291c.28.16.549.36.81.598l1.19-.62c.94-.49 2.03.21 1.93 1.252l-.23 1.29c.28.16.549.36.81.598l1.19-.62c.94-.49 2.03.21 1.93 1.252l-1.29 1.29c.16.28.36.549.598.81l.62 1.19c.49.94-.21 2.03-1.252 1.93l-1.29-.23a6.5 6.5 0 0 1-.598.81l.62 1.19c.49.94-.21 2.03-1.252 1.93l-1.29-.23c-.16.28-.36.549-.598.81l.62 1.19c.49.94-.21 2.03-1.252 1.93l-1.29-1.29a6.5 6.5 0 0 1-.81.598l-.62 1.19c-.49.94-2.03.21-1.93-1.252l.23-1.29a6.5 6.5 0 0 1-.81-.598l-1.19.62c-.94.49-2.03-.21-1.93-1.252l.23-1.29c-.28-.16-.549-.36-.81-.598l-1.19.62c-.94.49-2.03-.21-1.93-1.252l1.29-1.29a6.5 6.5 0 0 1-.598-.81l-.62-1.19c-.49-.94.21-2.03 1.252-1.93l1.29.23c.16-.28.36-.549.598-.81l-.62-1.19c-.49-.94.21-2.03 1.252-1.93l1.29 1.29c.28-.16.549-.36.81-.598l.62-1.19zM6.9 8.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m2.75 4a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5M11 8.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5"/>
+                </svg>
+                AI-Powered Bicycle Registry
+            </h1>
+            <p class="text-gray-600 mt-2">Upload a photo, let AI identify your bike, and check public theft records.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <!-- Left Column: Input and Form -->
+            <div class="bg-white p-6 rounded-lg shadow-md space-y-6">
+                
+                <!-- Step 1: Image Upload -->
+                <div>
+                    <h2 class="text-xl font-semibold mb-2 text-gray-800">1. Upload a Photo of the Bicycle</h2>
+                    <div id="image-upload-box" class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
+                        <div class="space-y-1 text-center">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true"><path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                            <div class="flex text-sm text-gray-600"><label for="file-upload" class="relative cursor-pointer bg-white rounded-md font-medium text-indigo-600 hover:text-indigo-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500"><span>Upload a file</span><input id="file-upload" name="file-upload" type="file" class="sr-only" accept="image/*"></label><p class="pl-1">or drag and drop</p></div>
+                            <p class="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
+                        </div>
+                    </div>
+                    <div id="image-preview-container" class="mt-4 hidden">
+                        <img id="image-preview" src="" alt="Image preview" class="max-h-64 w-auto mx-auto rounded-lg shadow-sm"/>
+                    </div>
+                     <div id="ai-status" class="mt-3 text-sm text-center font-medium"></div>
+                </div>
+
+                <!-- Step 2: Review and Save -->
+                <div>
+                    <h2 class="text-xl font-semibold mb-2 text-gray-800">2. Review & Save Details</h2>
+                    <form id="bicycle-form" class="space-y-4">
+                        <div>
+                            <label for="serial-number" class="block text-sm font-medium text-gray-700">Serial Number</label>
+                            <div class="flex items-center gap-2 mt-1">
+                                <input type="text" id="serial-number" name="serial-number" class="block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="AI will try to find this">
+                                <button type="button" id="check-bike-index-btn" class="py-2 px-3 text-sm font-medium text-gray-700 bg-gray-100 rounded-md border border-gray-300 hover:bg-gray-200" title="Check Bike Index Registry">Check</button>
+                            </div>
+                            <div id="bike-index-status" class="mt-2 text-sm font-medium"></div>
+                        </div>
+                        <div>
+                            <label for="make" class="block text-sm font-medium text-gray-700">Make</label>
+                            <input type="text" id="make" name="make" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="e.g., Trek">
+                        </div>
+                        <div>
+                            <label for="model" class="block text-sm font-medium text-gray-700">Model</label>
+                            <input type="text" id="model" name="model" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="e.g., Domane">
+                        </div>
+                         <div>
+                            <label for="color" class="block text-sm font-medium text-gray-700">Primary Color</label>
+                            <input type="text" id="color" name="color" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="e.g., Red">
+                        </div>
+                        <div>
+                            <label for="features" class="block text-sm font-medium text-gray-700">Distinctive Features</label>
+                            <textarea id="features" name="features" rows="3" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="AI will describe what it sees"></textarea>
+                        </div>
+                        <div class="flex justify-end pt-2">
+                            <button type="submit" class="inline-flex justify-center py-2 px-6 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                Save to Registry
+                            </button>
+                        </div>
+                    </form>
+                     <div id="form-status" class="mt-4 text-sm font-medium"></div>
+                </div>
+            </div>
+
+            <!-- Right Column: Registry List -->
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-xl font-semibold mb-4 border-b pb-3 text-gray-800">Live Bicycle Registry</h2>
+                <div id="bicycle-list" class="space-y-4 max-h-[80vh] overflow-y-auto pr-2">
+                    <p id="loading-state" class="text-gray-500">Loading registry...</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script type="module">
+        // --- Firebase Imports ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Firebase Configuration ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-ai-bicycle-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { apiKey: "DEMO", projectId: "DEMO" };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- App State ---
+        let currentUserId = null;
+        let bikeIndexResult = "Not Checked"; // Holds the result from Bike Index API
+
+        // --- DOM Element References ---
+        const fileUploadInput = document.getElementById('file-upload');
+        const uploadBox = document.getElementById('image-upload-box');
+        const imagePreviewContainer = document.getElementById('image-preview-container');
+        const imagePreview = document.getElementById('image-preview');
+        const aiStatus = document.getElementById('ai-status');
+        const formStatus = document.getElementById('form-status');
+        const bicycleForm = document.getElementById('bicycle-form');
+        const serialNumberInput = document.getElementById('serial-number');
+        const checkBikeIndexBtn = document.getElementById('check-bike-index-btn');
+        const bikeIndexStatus = document.getElementById('bike-index-status');
+        const bicycleList = document.getElementById('bicycle-list');
+        const loadingState = document.getElementById('loading-state');
+        
+        // --- Authentication ---
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUserId = user.uid;
+                listenForBicycles();
+            } else {
+                 try {
+                     if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                } catch (error) {
+                    console.error("Sign-in error:", error);
+                    updateStatus(formStatus, "Error: Could not connect to the database.", false);
+                }
+            }
+        });
+
+        // --- Event Listeners ---
+        
+        // Drag and Drop listeners
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadBox.addEventListener(eventName, preventDefaults, false);
+        });
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadBox.addEventListener(eventName, () => uploadBox.classList.add('dragover'), false);
+        });
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadBox.addEventListener(eventName, () => uploadBox.classList.remove('dragover'), false);
+        });
+        uploadBox.addEventListener('drop', handleDrop, false);
+
+        fileUploadInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) handleImageUpload(file);
+        });
+        
+        checkBikeIndexBtn.addEventListener('click', handleSerialNumberCheck);
+
+        bicycleForm.addEventListener('submit', handleFormSubmit);
+
+        // --- Image Handling and AI ---
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        function handleDrop(e) {
+            let dt = e.dataTransfer;
+            let files = dt.files;
+            if (files.length > 0) {
+                 handleImageUpload(files[0]);
+            }
+        }
+
+        function handleImageUpload(file) {
+            if (!file.type.startsWith('image/')) {
+                updateStatus(aiStatus, "Please upload an image file.", false);
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64Image = e.target.result.split(',')[1];
+                imagePreview.src = e.target.result;
+                imagePreviewContainer.classList.remove('hidden');
+                callGeminiAPI(base64Image);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function callGeminiAPI(base64ImageData) {
+            updateStatus(aiStatus, `<span class="spinner"></span> AI is analyzing the image...`, true, false);
+            const apiKey = ""; // Canvas will provide this
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            const systemPrompt = `You are an expert in identifying bicycles. Analyze the provided image and extract the following details. Your response MUST be a valid JSON object.
+            - serialNumber: Find any text that looks like a serial number. It's often stamped into the metal frame, usually under the bottom bracket. If you cannot find one, return an empty string.
+            - make: The brand or manufacturer of the bike (e.g., "Trek", "Specialized").
+            - model: The specific model name of the bike (e.g., "Domane", "Allez").
+            - color: The primary color(s) of the bike.
+            - features: A brief description of any distinctive features visible (e.g., "front suspension," "disc brakes," "water bottle cage").`;
+
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: systemPrompt },
+                        { inlineData: { mimeType: "image/jpeg", data: base64ImageData } }
+                    ]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                }
+            };
+            
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API request failed with status ${response.status}`);
+                }
+                const result = await response.json();
+                const jsonText = result.candidates[0].content.parts[0].text;
+                const aiData = JSON.parse(jsonText);
+                
+                populateForm(aiData);
+                updateStatus(aiStatus, "AI analysis complete. Please review the details below.", true);
+
+            } catch (error) {
+                console.error("Gemini API error:", error);
+                updateStatus(aiStatus, "AI analysis failed. Please enter details manually.", false);
+            }
+        }
+
+        function populateForm(data) {
+            bicycleForm.reset();
+            bikeIndexStatus.innerHTML = '';
+            bikeIndexResult = "Not Checked";
+            if (data.serialNumber) serialNumberInput.value = data.serialNumber;
+            if (data.make) document.getElementById('make').value = data.make;
+            if (data.model) document.getElementById('model').value = data.model;
+            if (data.color) document.getElementById('color').value = data.color;
+            if (data.features) document.getElementById('features').value = data.features;
+        }
+        
+        // --- Bike Index API ---
+        async function handleSerialNumberCheck() {
+            const serial = serialNumberInput.value.trim();
+            if (!serial) {
+                updateStatus(bikeIndexStatus, "Please enter a serial number.", false);
+                return;
+            }
+            updateStatus(bikeIndexStatus, `<span class="spinner"></span> Checking Bike Index...`, true, false);
+            
+            // Note: In a production environment, you would use a backend proxy to avoid exposing API calls.
+            // For this self-contained demo, we call it directly.
+            const url = `https://bikeindex.org/api/v3/search?serial=${encodeURIComponent(serial)}&stolenness=all`;
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`API returned status ${response.status}`);
+                const data = await response.json();
+
+                if (data.bikes.length > 0) {
+                    const bike = data.bikes[0]; // Check the first match
+                    if (bike.stolen) {
+                        bikeIndexResult = "Stolen";
+                        updateStatus(bikeIndexStatus, `🔴 STOLEN! This bike is reported stolen on <a href="${bike.url}" target="_blank" class="underline">Bike Index</a>.`, false);
+                    } else {
+                        bikeIndexResult = "Registered (Not Stolen)";
+                        updateStatus(bikeIndexStatus, `🟢 Registered on <a href="${bike.url}" target="_blank" class="underline">Bike Index</a> (not reported stolen).`, true);
+                    }
+                } else {
+                    bikeIndexResult = "Not Found";
+                    updateStatus(bikeIndexStatus, `⚪ Not found on Bike Index.`, true);
+                }
+            } catch (error) {
+                console.error("Bike Index API error:", error);
+                bikeIndexResult = "Check Failed";
+                updateStatus(bikeIndexStatus, "Could not check Bike Index.", false);
+            }
+        }
+        
+        // --- Firestore Logic ---
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            if (!currentUserId) {
+                updateStatus(formStatus, "You must be authenticated to save.", false);
+                return;
+            }
+            const serialNumber = serialNumberInput.value.trim();
+            if (!serialNumber) {
+                updateStatus(formStatus, "Serial number is required to save.", false);
+                return;
+            }
+
+            try {
+                await addDoc(collection(db, `/artifacts/${appId}/public/data/bicycles`), {
+                    serialNumber: serialNumber,
+                    make: document.getElementById('make').value.trim(),
+                    model: document.getElementById('model').value.trim(),
+                    color: document.getElementById('color').value.trim(),
+                    features: document.getElementById('features').value.trim(),
+                    ownerId: currentUserId,
+                    timestamp: serverTimestamp(),
+                    bikeIndexStatus: bikeIndexResult
+                });
+                
+                updateStatus(formStatus, "Bicycle saved to registry!", true);
+                bicycleForm.reset();
+                imagePreview.src = "";
+                imagePreviewContainer.classList.add('hidden');
+                aiStatus.innerHTML = "";
+                bikeIndexStatus.innerHTML = "";
+                bikeIndexResult = "Not Checked";
+
+            } catch (error) {
+                console.error("Error adding document:", error);
+                updateStatus(formStatus, "Failed to save. Please try again.", false);
+            }
+        }
+        
+        function listenForBicycles() {
+            const q = query(collection(db, `/artifacts/${appId}/public/data/bicycles`));
+            onSnapshot(q, (snapshot) => {
+                loadingState.style.display = 'none';
+                if (snapshot.empty) {
+                    bicycleList.innerHTML = '<p class="text-gray-500">No bicycles have been registered yet.</p>';
+                    return;
+                }
+                
+                const bikes = [];
+                snapshot.forEach(doc => bikes.push({ id: doc.id, ...doc.data() }));
+                bikes.sort((a, b) => (b.timestamp?.toMillis() || 0) - (a.timestamp?.toMillis() || 0)); // Newest first
+                renderBicycleList(bikes);
+
+            }, (error) => {
+                console.error("Firestore snapshot error:", error);
+                bicycleList.innerHTML = '<p class="text-red-500">Error loading registry data.</p>';
+            });
+        }
+        
+        function renderBicycleList(bikes) {
+            bicycleList.innerHTML = '';
+            bikes.forEach(bike => {
+                const card = document.createElement('div');
+                card.className = 'p-4 border rounded-lg bg-gray-50 new-item';
+                
+                let statusHtml = '';
+                switch (bike.bikeIndexStatus) {
+                    case "Stolen":
+                        statusHtml = `<div class="text-sm font-semibold text-red-600">Bike Index Status: STOLEN</div>`;
+                        break;
+                    case "Registered (Not Stolen)":
+                        statusHtml = `<div class="text-sm font-semibold text-green-600">Bike Index Status: Registered</div>`;
+                        break;
+                    case "Not Found":
+                         statusHtml = `<div class="text-sm text-gray-500">Bike Index Status: Not Found</div>`;
+                        break;
+                    default:
+                         statusHtml = `<div class="text-sm text-gray-500">Bike Index Status: Not Checked</div>`;
+                }
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-bold text-lg text-indigo-700">${escapeHTML(bike.serialNumber)}</h3>
+                            <p class="text-sm text-gray-800">${escapeHTML(bike.make || 'N/A')} - ${escapeHTML(bike.model || 'N/A')}</p>
+                        </div>
+                        <span class="text-sm font-medium text-gray-600">${escapeHTML(bike.color || 'N/A')}</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-2"><strong>Features:</strong> ${escapeHTML(bike.features || 'None')}</p>
+                    <div class="mt-3 pt-2 border-t">${statusHtml}</div>
+                `;
+                bicycleList.appendChild(card);
+            });
+        }
+
+        // --- Utility Functions ---
+        function updateStatus(element, message, isSuccess, autoClear = true) {
+            element.innerHTML = message;
+            element.className = isSuccess ? 'text-green-600' : 'text-red-600';
+            element.className += ' text-sm font-medium';
+            if (autoClear) {
+                setTimeout(() => { element.innerHTML = ''; }, 4000);
+            }
+        }
+        function escapeHTML(str) {
+            const p = document.createElement('p');
+            p.textContent = str;
+            return p.innerHTML;
+        }
+
+    </script>
+</body>
+</html>
+
